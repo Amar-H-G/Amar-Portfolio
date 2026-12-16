@@ -152,7 +152,7 @@ const Book = () => {
             Download my latest resume and explore my professional profile.
           </p>
           <a
-            href="/Amar-Patra-2.pdf"
+            href="/Amar_Patra_CV.pdf"
             download
             className="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
           >
