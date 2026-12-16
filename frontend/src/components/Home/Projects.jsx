@@ -46,7 +46,7 @@ const featuredProjects = [
       "Real-time job notifications via OneSignal push notifications.",
       "Live chat & status updates powered by Pusher and Socket.io.",
     ],
-    demoLink: null,
+    demoLink: "https://play.google.com/store/apps/details?id=com.maidfortworker",
   },
   {
     title: "Maidfort – Customer App",
@@ -59,7 +59,7 @@ const featuredProjects = [
       "Real-time booking status with live provider tracking.",
       "Integrated OneSignal for order and delivery alerts.",
     ],
-    demoLink: null,
+    demoLink: "https://play.google.com/store/apps/details?id=com.maidfortuser",
   },
   {
     title: "JobGraph: Graph-Native Job Matching Platform",
@@ -143,7 +143,7 @@ const professionalApps = [
       "Live messaging and typing indicators using Pusher channels.",
       "Video calling functionality via Video SDK for connected users.",
     ],
-    demoLink: null,
+    demoLink: "https://play.google.com/store/apps/details?id=com.ospltruetiesdating",
   },
   {
     title: "GroceryWalle – Grocery Delivery App",

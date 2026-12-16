@@ -56,7 +56,8 @@ const projects = [
       "Role-based login for Seekers and Owners",
       "CRUD operations, image upload (Multer), search/filter",
     ],
-    demoLink: "https://book-swap-frontend-tpyl.onrender.com",
+    // demoLink: "https://book-swap-frontend-tpyl.onrender.com",
+    demoLink: "#",
   },
   {
     title: "Uber Clone – Ride Booking Platform",

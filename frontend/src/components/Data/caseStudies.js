@@ -71,7 +71,7 @@ const caseStudies = [
       "Seamless dual-role experience in a single service ecosystem",
     ],
     links: {
-      demo: "#",
+      demo: "https://play.google.com/store/apps/details?id=com.maidfortuser",
       github: "https://github.com/Amar-H-G",
     },
   },
@@ -109,7 +109,7 @@ const caseStudies = [
       "Instant push alerts for matches and messages via OneSignal",
     ],
     links: {
-      demo: "#",
+      demo: "https://play.google.com/store/apps/details?id=com.ospltruetiesdating",
       github: "https://github.com/Amar-H-G",
     },
   },
