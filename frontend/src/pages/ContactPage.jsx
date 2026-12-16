@@ -2,10 +2,9 @@ import { motion } from "framer-motion";
 import { FiMail, FiMapPin, FiPhone, FiSend } from "react-icons/fi";
 import { FaLinkedin, FaGithub, FaTwitter } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
-import { FaFacebookF } from "react-icons/fa6";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import emailjs from "emailjs-com";
+import emailjs from "@emailjs/browser";
 import SEO from "../components/SEO";
 
 // Fix for default marker icons in Leaflet
@@ -20,6 +19,10 @@ const DefaultIcon = L.icon({
   shadowSize: [41, 41],
 });
 
+// Map configuration (Marathahalli, Bangalore, Karnataka)
+const MAP_CENTER = [12.9561, 77.7019];
+const MAP_ZOOM = 15;
+
 const ContactPage = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -28,42 +31,41 @@ const ContactPage = () => {
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const videoRef = useRef(null);
+  const [isSending, setIsSending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const mapRef = useRef(null);
-  const [map, setMap] = useState(null);
-
-  // Map configuration (San Francisco coordinates)
-  const mapCenter = [22.5726, 88.3639]; // Kolkata coordinates
-  const mapZoom = 15;
 
   useEffect(() => {
-    if (typeof window !== "undefined" && !map && mapRef.current) {
-      // Add slight delay to ensure container is ready
-      setTimeout(() => {
-        const leafletMap = L.map(mapRef.current, {
-          center: mapCenter,
-          zoom: mapZoom,
-          zoomControl: false,
-        });
+    if (typeof window === "undefined" || !mapRef.current) return;
 
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        }).addTo(leafletMap);
+    let leafletMap = null;
+    const timer = setTimeout(() => {
+      if (!mapRef.current) return;
+      leafletMap = L.map(mapRef.current, {
+        center: MAP_CENTER,
+        zoom: MAP_ZOOM,
+        zoomControl: false,
+      });
 
-        L.marker(mapCenter, { icon: DefaultIcon })
-          .addTo(leafletMap)
-          .bindPopup("Amar's Location - Kolkata");
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(leafletMap);
 
-        setMap(leafletMap);
+      L.marker(MAP_CENTER, { icon: DefaultIcon })
+        .addTo(leafletMap)
+        .bindPopup("Amar's Location - Marathahalli, Bangalore");
 
-        // Force reflow
-        leafletMap.invalidateSize();
+      leafletMap.invalidateSize();
+    }, 100);
 
-        return () => leafletMap.remove();
-      }, 100);
-    }
-  }, [map]);
+    return () => {
+      clearTimeout(timer);
+      if (leafletMap) {
+        leafletMap.remove();
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -73,59 +75,68 @@ const ContactPage = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSending) return;
 
-    // Send the message to YOU
-    emailjs
-      .send(
-        "service_synikh8",
+    setIsSending(true);
+    setErrorMessage("");
+    setIsSubmitted(false);
+
+    const serviceId = "service_synikh8";
+    const options = { publicKey: "JjoKUBk7VSjDSt53T" };
+
+    try {
+      // Send the message to Amar
+      const result = await emailjs.send(
+        serviceId,
         "template_contact_me",
         {
           from_name: formData.name,
           from_email: formData.email,
           message: formData.message,
         },
-        "JjoKUBk7VSjDSt53T",
-      )
-      .then(
-        (result) => {
-          console.log("Email sent to me successfully:", result.text);
-
-          // Now send auto-reply to the user
-          emailjs
-            .send(
-              "service_synikh8",
-              "template_auto_reply",
-              {
-                user_name: formData.name,
-                user_email: formData.email,
-                message: formData.message,
-              },
-              "JjoKUBk7VSjDSt53T",
-            )
-            .then(() => {
-              setIsSubmitted(true);
-              setTimeout(() => setIsSubmitted(false), 3000);
-              setFormData({ name: "", email: "", message: "" });
-            })
-            .catch((error) => {
-              console.error("Auto-reply failed:", error.text);
-              alert("Auto-reply failed. Please try again later.");
-            });
-        },
-        (error) => {
-          console.error("Message to me failed:", error.text);
-          alert("Message failed to send. Please try again later.");
-        },
+        options,
       );
+      console.log("Email sent successfully:", result.text);
+
+      setIsSubmitted(true);
+      const submittedData = { ...formData };
+      setFormData({ name: "", email: "", message: "" });
+      setTimeout(() => setIsSubmitted(false), 4000);
+
+      // Pause briefly to avoid EmailJS 1 req/sec rate limit on auto-reply
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 1100));
+        await emailjs.send(
+          serviceId,
+          "template_auto_reply",
+          {
+            user_name: submittedData.name,
+            user_email: submittedData.email,
+            message: submittedData.message,
+          },
+          options,
+        );
+      } catch (autoReplyError) {
+        console.warn("Auto-reply failed:", autoReplyError?.text || autoReplyError);
+      }
+    } catch (error) {
+      const reason = error?.text || error?.message || "Unknown error";
+      console.error("Message failed to send:", reason, error);
+      setErrorMessage(
+        `Could not send message (${reason}). You can email me directly at amarpatra932@gmail.com.`,
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
     <div className="relative min-h-screen overflow-hidden">
       <SEO
         title="Contact | Amar Patra – Hire a React Native & Full Stack Developer"
-        description="Get in touch with Amar Patra for freelance projects, job opportunities, or collaborations. React Native & MERN Stack Developer based in Kolkata, India."
+        description="Get in touch with Amar Patra for freelance projects, job opportunities, or collaborations. React Native & MERN Stack Developer based in Marathahalli, Bangalore, India."
         url="https://amarpatra.vercel.app/contact"
       />
       {/* Main Content */}
@@ -176,6 +187,22 @@ const ContactPage = () => {
                   className="bg-green-500/20 border border-green-400 text-green-100 px-4 py-3 rounded mb-6"
                 >
                   Thank you! Your message has been sent.
+                </motion.div>
+              )}
+
+              {errorMessage && (
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="bg-red-500/20 border border-red-400 text-red-100 px-4 py-3 rounded mb-6 text-sm"
+                >
+                  {errorMessage}{" "}
+                  <a
+                    href="mailto:amarpatra932@gmail.com"
+                    className="underline font-medium text-white"
+                  >
+                    Open mail app
+                  </a>
                 </motion.div>
               )}
 
@@ -238,13 +265,14 @@ const ContactPage = () => {
                 </div>
 
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: isSending ? 1 : 1.02 }}
+                  whileTap={{ scale: isSending ? 1 : 0.98 }}
                   type="submit"
-                  className="w-full flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium rounded-lg shadow hover:shadow-md transition-all duration-300"
+                  disabled={isSending}
+                  className="w-full flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium rounded-lg shadow hover:shadow-md transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <FiSend className="mr-2" />
-                  Send Message
+                  {isSending ? "Sending..." : "Send Message"}
                 </motion.button>
               </form>
             </motion.div>
@@ -300,7 +328,7 @@ const ContactPage = () => {
                         Location
                       </h3>
                       <p className="text-gray-200">
-                        Chatakal, DumDum, Kolkata, west Bengal-700074
+                        Marathahalli, Bangalore, Karnataka
                       </p>
                     </div>
                   </motion.div>
@@ -349,7 +377,7 @@ const ContactPage = () => {
             <h2 className="text-3xl font-bold text-white mb-6 text-center">
               Find Us
             </h2>
-            <div className="bg-white/10 backdrop-blur-lg rounded-xl shadow-xl overflow-hidden border border-white/20">
+            <div className="relative bg-white/10 backdrop-blur-lg rounded-xl shadow-xl overflow-hidden border border-white/20">
               <div
                 ref={mapRef}
                 className="h-96 w-full z-0"
@@ -360,7 +388,7 @@ const ContactPage = () => {
               />
               <div className="absolute bottom-4 left-4 bg-black/70 text-white px-3 py-2 rounded-lg text-sm">
                 <FiMapPin className="inline mr-1" />
-                <span>DumDum, Kolkata - 700074</span>
+                <span>Marathahalli, Bangalore, Karnataka</span>
               </div>
             </div>
           </motion.div>

@@ -6,7 +6,7 @@ import { useEffect } from "react";
  */
 const SEO = ({
   title = "Amar Patra | Full Stack & React Native Developer",
-  description = "Amar Patra is a Full Stack & React Native Developer from Kolkata with 3+ years of experience building scalable apps using React Native, MERN Stack, Pusher, Socket.io, and OneSignal.",
+  description = "Amar Patra is a Full Stack & React Native Developer based in Bangalore with 3+ years of experience building scalable apps using React Native, MERN Stack, Pusher, Socket.io, and OneSignal.",
   url = "https://amarpatra.vercel.app/",
   image = "https://amarpatra.vercel.app/Image/new-Image.jpeg",
 }) => {

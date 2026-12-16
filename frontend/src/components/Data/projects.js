@@ -20,7 +20,8 @@ const projects = [
       "Supabase Auth, modern UI with App Router and RESTful API routes",
       "Dashboard with stats, protected routes, and user-friendly UX",
     ],
-    demoLink: "https://questa-lyyb.onrender.com",
+    // demoLink: "https://questa-lyyb.onrender.com",
+    demoLink: "#",
   },
   {
     title: "FundMate – Mutual Fund Tracker",
@@ -31,7 +32,8 @@ const projects = [
       "Secure login with JWT, persistent auth via React Context + localStorage",
       "Interactive charts, profile management, and responsive dashboard",
     ],
-    demoLink: "https://fundmate-8bhw.onrender.com", // or replace with your actual deployed link
+    // demoLink: "https://fundmate-8bhw.onrender.com", // or replace with your actual deployed link
+    demoLink: "#",
   },
   {
     title: "ChatUs – Real-Time Chat App",
@@ -42,7 +44,9 @@ const projects = [
       "JWT Auth, profile management, search & real-time messaging",
       "MongoDB + Mongoose for efficient storage and retrieval",
     ],
-    demoLink: "https://chat-us-goaa.onrender.com", // Replace with your actual URL
+    demoLink: "#",
+    // demoLink: "https://chat-us-goaa.onrender.com",
+    // Replace with your actual URL
   },
   {
     title: "BookSwap – Book Exchange Portal",
@@ -63,7 +67,8 @@ const projects = [
       "Real-time driver updates via Socket.io",
       "Secure ride management with REST APIs",
     ],
-    demoLink: "https://uber-clone-frontend-uver.onrender.com",
+    demoLink: "#",
+    // demoLink: "https://uber-clone-frontend-uver.onrender.com",
   },
   {
     title: "LocalShop – E-commerce Web App",
