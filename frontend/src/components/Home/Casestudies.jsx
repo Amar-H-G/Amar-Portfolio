@@ -1,4 +1,5 @@
 // components/CaseStudies.jsx
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   FaExternalLinkAlt,
@@ -13,8 +14,11 @@ import {
 } from "react-icons/fa";
 
 import caseStudies from "../Data/caseStudies";
+import DemoUnavailableModal from "./DemoUnavailableModal";
 
 export default function CaseStudies() {
+  const [unavailableStudy, setUnavailableStudy] = useState(null);
+
   return (
     <section className="w-full px-4 sm:px-6 pb-2  text-white">
       <motion.div
@@ -94,7 +98,7 @@ export default function CaseStudies() {
 
                   {/* Links */}
                   <div className="flex gap-3">
-                    {study.links.demo && study.links.demo !== "#" && (
+                    {study.links.demo && study.links.demo !== "#" ? (
                       <a
                         href={study.links.demo}
                         target="_blank"
@@ -103,6 +107,14 @@ export default function CaseStudies() {
                       >
                         <FaExternalLinkAlt /> Live Demo
                       </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setUnavailableStudy(study)}
+                        className="flex-1 inline-flex items-center justify-center gap-2 text-sm font-medium text-indigo-400 hover:text-indigo-300 transition cursor-pointer"
+                      >
+                        <FaExternalLinkAlt /> Live Demo
+                      </button>
                     )}
 
                     <a
@@ -149,6 +161,13 @@ export default function CaseStudies() {
           ))}
         </div>
       </motion.div>
+
+      <DemoUnavailableModal
+        isOpen={Boolean(unavailableStudy)}
+        title={unavailableStudy?.title}
+        githubUrl={unavailableStudy?.links?.github}
+        onClose={() => setUnavailableStudy(null)}
+      />
     </section>
   );
 }
